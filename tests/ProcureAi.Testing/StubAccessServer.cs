@@ -76,6 +76,11 @@ public sealed class StubAccessServer : IAsyncDisposable
 
     public IReadOnlyList<StubRegistration> Registrations => [.. _registrations];
 
+    private readonly ConcurrentQueue<System.Text.Json.JsonElement> _visits = new();
+
+    /// <summary>The visitor reports the gateway sent (<c>POST internal/visits</c>), as JSON.</summary>
+    public IReadOnlyList<System.Text.Json.JsonElement> Visits => [.. _visits];
+
     /// <summary>Cost center codes the stub answers 404 for.</summary>
     public ConcurrentDictionary<string, bool> MissingCostCenters { get; } = new(StringComparer.Ordinal);
 
@@ -219,6 +224,12 @@ public sealed class StubAccessServer : IAsyncDisposable
             stub.SystemEnabled = body.Enabled;
             stub.SystemMessage = body.Message;
             return Results.Json(new { enabled = stub.SystemEnabled, message = stub.SystemMessage });
+        });
+        app.MapPost("/api/v1/access/internal/visits", (HttpContext http, System.Text.Json.JsonElement body) =>
+        {
+            stub.Record(http);
+            stub._visits.Enqueue(body.Clone());
+            return Results.NoContent();
         });
         app.MapPost("/api/v1/access/internal/registrations", async (HttpContext http, StubRegistrationBody body) =>
         {

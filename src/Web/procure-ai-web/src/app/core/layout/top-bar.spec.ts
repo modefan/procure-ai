@@ -42,6 +42,7 @@ describe('TopBar', () => {
           useValue: {
             user,
             isLoggedIn: () => user() !== null,
+            isSiteOwner: () => false,
             hasPermission: (p: string) => user()?.permissions.includes(p) ?? false,
             tenants: () => user()?.tenants ?? [],
             logout: vi.fn(),

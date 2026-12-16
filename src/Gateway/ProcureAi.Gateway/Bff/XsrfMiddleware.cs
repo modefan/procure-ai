@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Antiforgery;
+using ProcureAi.Gateway.Visitors;
 
 namespace ProcureAi.Gateway.Bff;
 
@@ -38,5 +39,6 @@ public sealed class XsrfMiddleware(RequestDelegate next)
         // An HTTP/2 WebSocket to a hub is a CONNECT and cannot carry headers; HubOriginMiddleware checks its Origin instead.
         && !HubOriginMiddleware.IsHubWebSocket(request)
         // sendBeacon cannot set headers; the endpoint changes nothing for the user.
-        && !ClientLogEndpoints.IsClientLogPath(request.Path);
+        && !ClientLogEndpoints.IsClientLogPath(request.Path)
+        && !VisitEndpoints.IsVisitPath(request.Path);
 }

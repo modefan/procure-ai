@@ -4,3 +4,4 @@
 export { AccessService } from './services/access.service';
 export { SystemService } from './services/system.service';
 export { UserTenantsService } from './services/user-tenants.service';
+export { VisitorsService } from './services/visitors.service';

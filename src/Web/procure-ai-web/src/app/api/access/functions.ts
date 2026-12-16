@@ -31,3 +31,7 @@ export type { SetSystemAvailability$Params as SetSystemAvailability$Params } fro
 export { setSystemAvailability as setSystemAvailability } from './fn/system/set-system-availability';
 export type { ListUserTenants$Params as ListUserTenants$Params } from './fn/user-tenants/list-user-tenants';
 export { listUserTenants as listUserTenants } from './fn/user-tenants/list-user-tenants';
+export type { GetVisitors$Params as GetVisitors$Params } from './fn/visitors/get-visitors';
+export { getVisitors as getVisitors } from './fn/visitors/get-visitors';
+export type { RecordVisit$Params as RecordVisit$Params } from './fn/visitors/record-visit';
+export { recordVisit as recordVisit } from './fn/visitors/record-visit';

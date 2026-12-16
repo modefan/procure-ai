@@ -282,3 +282,45 @@
     display: none;
   }
 }
+
+/* The visitor statistics. The page sets --progress (e.g. 40%) on a bar or column. */
+@layer components {
+  .rank-track {
+    @apply mt-1.5 h-1.5 w-full;
+  }
+
+  .rank-fill {
+    @apply block h-full rounded-r bg-indigo-600;
+    width: var(--progress, 0%);
+  }
+
+  .visit-columns {
+    @apply flex h-32 items-stretch gap-0.5 border-b border-slate-300;
+  }
+
+  .visit-slot {
+    @apply relative flex min-w-0 flex-1 items-end justify-center hover:bg-slate-100;
+  }
+
+  .visit-column {
+    @apply block w-full max-w-6 rounded-t bg-indigo-600;
+    height: var(--progress, 0%);
+  }
+
+  .visit-tip {
+    @apply pointer-events-none absolute bottom-full z-10 mb-1 hidden rounded bg-slate-900 px-2 py-1 text-xs whitespace-nowrap text-white;
+  }
+
+  .visit-slot:hover > .visit-tip {
+    @apply block;
+  }
+
+  /* The outer tips open inwards, so they stay on the card. */
+  .visit-slot:nth-child(-n + 4) > .visit-tip {
+    @apply left-0;
+  }
+
+  .visit-slot:nth-last-child(-n + 4) > .visit-tip {
+    @apply right-0 left-auto;
+  }
+}

@@ -1086,6 +1086,137 @@
           }
         }
       }
+    },
+    "/api/v1/access/visitors": {
+      "get": {
+        "tags": [
+          "Visitors"
+        ],
+        "operationId": "GetVisitors",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitorReportDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/access/internal/visits": {
+      "post": {
+        "tags": [
+          "Visitors"
+        ],
+        "operationId": "RecordVisit",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordVisit"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordVisit"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordVisit"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1420,6 +1551,77 @@
           }
         }
       },
+      "RecordVisit": {
+        "required": [
+          "visitor",
+          "country",
+          "city",
+          "network",
+          "referrer",
+          "device",
+          "browser",
+          "landingPage",
+          "demoRole",
+          "likelyBot"
+        ],
+        "type": "object",
+        "properties": {
+          "visitor": {
+            "type": "string"
+          },
+          "country": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "city": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "network": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "referrer": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "device": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "browser": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "landingPage": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "demoRole": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "likelyBot": {
+            "type": "boolean"
+          }
+        }
+      },
       "RegisterDemoUserBody": {
         "required": [
           "userId"
@@ -1628,6 +1830,170 @@
             ]
           }
         }
+      },
+      "VisitDto": {
+        "required": [
+          "firstSeen",
+          "lastSeen",
+          "pageLoads",
+          "country",
+          "city",
+          "network",
+          "referrer",
+          "device",
+          "browser",
+          "landingPage",
+          "demoRoles"
+        ],
+        "type": "object",
+        "properties": {
+          "firstSeen": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastSeen": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "pageLoads": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "country": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "network": {
+            "type": "string"
+          },
+          "referrer": {
+            "type": "string"
+          },
+          "device": {
+            "type": "string"
+          },
+          "browser": {
+            "type": "string"
+          },
+          "landingPage": {
+            "type": "string"
+          },
+          "demoRoles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "VisitorCountDto": {
+        "required": [
+          "name",
+          "visitors"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "visitors": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "VisitorDayDto": {
+        "required": [
+          "day",
+          "visitors"
+        ],
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "visitors": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "VisitorReportDto": {
+        "required": [
+          "from",
+          "to",
+          "visitors",
+          "triedDemo",
+          "likelyBots",
+          "days",
+          "countries",
+          "cities",
+          "referrers",
+          "demoRoles",
+          "latest"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "visitors": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "triedDemo": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "likelyBots": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VisitorDayDto"
+            }
+          },
+          "countries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VisitorCountDto"
+            }
+          },
+          "cities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VisitorCountDto"
+            }
+          },
+          "referrers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VisitorCountDto"
+            }
+          },
+          "demoRoles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VisitorCountDto"
+            }
+          },
+          "latest": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VisitDto"
+            }
+          }
+        }
       }
     },
     "securitySchemes": {
@@ -1683,6 +2049,9 @@
     },
     {
       "name": "UserTenants"
+    },
+    {
+      "name": "Visitors"
     }
   ]
 }

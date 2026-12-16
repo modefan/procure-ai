@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.Extensions.Options;
 using ProcureAi.BuildingBlocks.Application.Access;
 using ProcureAi.BuildingBlocks.Web.Auth;
+using ProcureAi.Gateway.Visitors;
 
 namespace ProcureAi.Gateway.Bff;
 
@@ -45,7 +47,8 @@ public static class BffEndpoints
 
     private static async Task<IResult> GetUserAsync(
         HttpContext http, ICurrentUser user, IPermissionProvider permissions, IAccessDirectory directory, IAntiforgery antiforgery,
-        DemoRegistration registration, IUserTenantsClient userTenants, ILoggerFactory loggers, CancellationToken cancellationToken)
+        DemoRegistration registration, IUserTenantsClient userTenants, ILoggerFactory loggers,
+        IOptions<SiteOwnerOptions> owner, CancellationToken cancellationToken)
     {
         // A user without a tenant just registered: they join the demo company (and get their new claims) on this call.
         // When that fails they are answered as before: no tenant, no permissions.
@@ -66,6 +69,12 @@ public static class BffEndpoints
         var tenantName = await TenantNameAsync(user, directory, cancellationToken);
         // A static class cannot be a logger's type argument: the category is named after it (final review F9).
         var tenants = await TenantsAsync(user, tenantName, userTenants, loggers.CreateLogger(LogCategory), cancellationToken);
+        var isSiteOwner = owner.Value.IsOwner(user.UserId);
+        if (isSiteOwner)
+        {
+            OwnDevice.Mark(http.Response);
+        }
+
         var principal = http.User;
         return Results.Json(new
         {
@@ -76,6 +85,7 @@ public static class BffEndpoints
             tenants = tenants.Select(t => new { id = t.Id, name = t.Name }),
             roles = user.Roles.Order(StringComparer.Ordinal),
             permissions = granted.Order(StringComparer.Ordinal),
+            isSiteOwner,
         });
     }
 

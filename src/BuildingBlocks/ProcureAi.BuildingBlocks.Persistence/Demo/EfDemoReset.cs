@@ -1,6 +1,7 @@
 using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace ProcureAi.BuildingBlocks.Persistence;
 
@@ -89,6 +90,7 @@ public static class EfDemoReset
             && t.GetTableName() is { } table
             && t.ClrType != typeof(AuditEntry)
             && t.ClrType != typeof(TenantSequenceRow)
+            && t.FindAnnotation(DemoResetExclusion.Annotation) is null
             && !table.StartsWith("wolverine_", StringComparison.Ordinal)
             && t.ClrType.Assembly.GetName().Name?.StartsWith("Wolverine", StringComparison.Ordinal) != true),
     ];
@@ -96,4 +98,17 @@ public static class EfDemoReset
     private static async Task<List<object>> LoadAllAsync<T>(DbContext db, CancellationToken cancellationToken)
         where T : class =>
         [.. await db.Set<T>().IgnoreQueryFilters().ToListAsync(cancellationToken)];
+}
+
+/// <summary>Marks an entity the demo reset must leave alone (not demo data, e.g. the visitor statistics); its rows are not even loaded.</summary>
+public static class DemoResetExclusion
+{
+    public const string Annotation = "ProcureAi:KeepOnDemoReset";
+
+    public static EntityTypeBuilder<T> KeepOnDemoReset<T>(this EntityTypeBuilder<T> builder)
+        where T : class
+    {
+        builder.HasAnnotation(Annotation, true);
+        return builder;
+    }
 }

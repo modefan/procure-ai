@@ -21,6 +21,8 @@ export interface BffUser {
   tenants?: BffTenant[];
   roles: string[];
   permissions: string[];
+  /** The owner of this site, who alone may see the visitor statistics. Absent from an older gateway. */
+  isSiteOwner?: boolean;
 }
 
 /** A company the user belongs to. */
@@ -72,6 +74,7 @@ export const AuthStore = signalStore(
   withState<AuthState>({ user: null, loaded: false, error: false, switching: false, switchError: null }),
   withComputed(({ user }) => ({
     isLoggedIn: computed(() => user() !== null),
+    isSiteOwner: computed(() => user()?.isSiteOwner === true),
     permissions: computed(() => new Set(user()?.permissions ?? [])),
     tenants: computed<BffTenant[]>(() => user()?.tenants ?? []),
     /** The current company's name; its ID when the gateway could not name it. */

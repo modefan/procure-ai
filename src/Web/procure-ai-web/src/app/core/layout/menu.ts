@@ -101,6 +101,9 @@ export class Menu {
     if (demo.key === PROCUREMENT && session) {
       children.push(...this.allowed(APP_PAGES));
       const admin = this.allowed(ADMIN_PAGES);
+      if (this.auth.isSiteOwner()) {
+        admin.push({ label: 'Visitors', url: '/app/admin/visitors', external: false });
+      }
       if (admin.length > 0) {
         children.push({ label: 'Admin', url: '', external: false, children: admin });
       }

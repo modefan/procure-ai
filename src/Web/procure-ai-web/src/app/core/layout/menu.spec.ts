@@ -17,7 +17,7 @@ const TOM = ['requests.read', 'requests.create', 'orders.read', 'invoices.read',
 const ADMIN = [...TOM, 'admin.authorization', 'admin.users', 'admin.policies', 'admin.system'];
 
 describe('Menu', () => {
-  const user = signal<{ permissions: string[] } | null>(null);
+  const user = signal<{ permissions: string[]; isSiteOwner?: boolean } | null>(null);
   const approvals = signal(0);
 
   beforeEach(() => {
@@ -27,7 +27,7 @@ describe('Menu', () => {
       providers: [
         {
           provide: AuthStore,
-          useValue: { user, isLoggedIn: () => user() !== null, hasPermission: (p: string) => user()?.permissions.includes(p) ?? false },
+          useValue: { user, isLoggedIn: () => user() !== null, isSiteOwner: () => user()?.isSiteOwner === true, hasPermission: (p: string) => user()?.permissions.includes(p) ?? false },
         },
         { provide: ApprovalsStore, useValue: { total: approvals } },
       ],
@@ -108,6 +108,15 @@ describe('Menu', () => {
     expect(admin!.children!.find((c) => c.label === 'System status')).toMatchObject({ url: '/app/admin/system' });
     // Under the hood stays last, whoever is signed in.
     expect(labels(menu()).at(-1)).toBe('API (Swagger)');
+  });
+
+  it('the visitor statistics show for the site owner only, not for a demo admin', () => {
+    const admin = () => menu()[1].items[0].children!.find((c) => c.label === 'Admin')!.children!;
+    user.set({ permissions: ADMIN });
+    expect(admin().some((c) => c.label === 'Visitors')).toBe(false);
+
+    user.set({ permissions: ADMIN, isSiteOwner: true });
+    expect(admin().at(-1)).toMatchObject({ label: 'Visitors', url: '/app/admin/visitors' });
   });
 
   it('disabled_system_shows_public_items_only', () => {

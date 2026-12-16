@@ -32,6 +32,7 @@ import * as m22 from '../../features/admin/conversations/conversations.store';
 import * as m23 from '../../core/dev-panel/dev-panel.store';
 import * as m24 from '../../features/admin/data-changes/data-changes.store';
 import * as m25 from '../../features/requests/data-changes-tab.store';
+import * as m26 from '../../features/admin/visitors/visitors.store';
 
 /**
  * Every store that can forget its data (`clearCache`) must be registered with `CacheRegistry`, or logout leaves the
@@ -65,6 +66,7 @@ const STORE_MODULES: Record<string, Record<string, unknown>> = {
   '../../core/dev-panel/dev-panel.store.ts': m23,
   '../../features/admin/data-changes/data-changes.store.ts': m24,
   '../../features/requests/data-changes-tab.store.ts': m25,
+  '../../features/admin/visitors/visitors.store.ts': m26,
 };
 
 type Store = { clearCache?: unknown };

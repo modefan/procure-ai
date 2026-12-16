@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { permissionGuard } from '../core/auth/permission.guard';
+import { siteOwnerGuard } from '../core/auth/site-owner.guard';
 import { unsavedChangesGuard } from '../core/auth/unsaved-changes.guard';
 import { invoiceResolver } from './invoices/invoice.resolver';
 import { orderResolver } from './orders/order.resolver';
@@ -150,6 +151,12 @@ export const APP_ROUTES: Routes = [
     canActivate: [permissionGuard],
     data: { permission: 'admin.system' },
     loadComponent: () => import('./admin/data-changes/data-changes.page').then((m) => m.DataChangesPage),
+  },
+  {
+    path: 'admin/visitors',
+    title: 'Visitors',
+    canActivate: [siteOwnerGuard],
+    loadComponent: () => import('./admin/visitors/visitors.page').then((m) => m.VisitorsPage),
   },
   {
     path: 'admin/conversations',

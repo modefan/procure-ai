@@ -98,6 +98,9 @@ resources:
 dotnet:
   enabled: true
 
+# The size limit of /tmp, the only writable directory (on the node's disk).
+tmpSizeLimit: 128Mi
+
 # The local CA (ConfigMap procure-ca from bootstrap/new-local-ca.ps1: <subject hash>.0 and ca.crt) for TLS to Keycloak and MongoDB
 # (plan 07 ruling 8).
 caTrust:

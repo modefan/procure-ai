@@ -13,6 +13,7 @@ using ProcureAi.BuildingBlocks.Web.RateLimiting;
 using ProcureAi.Gateway.Bff;
 using ProcureAi.Gateway.Configuration;
 using ProcureAi.Gateway.Swagger;
+using ProcureAi.Gateway.Visitors;
 using StackExchange.Redis;
 using ZiggyCreatures.Caching.Fusion;
 
@@ -60,6 +61,9 @@ public static class GatewayApp
         // The demo's on/off switch (plan 08 Task 12b): read from Access, cached; while off, browser calls get 503.
         services.AddSystemAvailability(configuration);
         services.AddGatewaySwagger(configuration);
+        // Counting the visitors of the public site (plan 10); the owner is the one user who may read the statistics.
+        services.AddValidatedOptions<SiteOwnerOptions>(configuration, SiteOwnerOptions.SectionName);
+        services.AddVisitTracking(configuration);
 
         AddRedis(builder);
         services.AddRedisReadiness();
@@ -105,6 +109,7 @@ public static class GatewayApp
         app.MapDemoLogin();
         app.MapTenantSwitch();
         app.MapClientLogs();
+        app.MapVisits();
         app.MapMaintenance();
         app.MapDefaultEndpoints();
         // An unknown /api path is a 404, not the web app's index page. Order: after the proxied API routes (10).

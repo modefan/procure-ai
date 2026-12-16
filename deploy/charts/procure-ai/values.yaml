@@ -28,6 +28,8 @@ global:
     app: procure.localtest.me
     # Keycloak; the token issuer is https://<keycloak>/realms/procure, which pods reach through the CoreDNS rewrite (ruling 8).
     keycloak: auth.procure.localtest.me
+  # The Keycloak user ID (sub) of the site's owner, who alone sees the visitor statistics. An ID, not a secret. Empty: nobody does.
+  siteOwnerUserId: ""
   # Demo switches (plan 06: off by default, 404 when off). envs/local turns them on.
   demo:
     seed: false       # DemoSeed__Enabled of every migration
@@ -108,6 +110,7 @@ access:
     Keycloak__Realm: procure
     Keycloak__DemoOrganization: demo
     Keycloak__AdminClientId: procure-access-admin
+    SiteOwner__UserId: '{{ .Values.global.siteOwnerUserId }}'
   migration: { enabled: true }
 
 budgets:
@@ -306,6 +309,7 @@ gateway:
     limits: { memory: 320Mi, cpu: "1" }
     requests: { memory: 192Mi, cpu: 50m }
   image: { repository: procure-ai-gateway }
+  tmpSizeLimit: 512Mi
   sharedEnv: [telemetry]
   ingress:
     enabled: true
@@ -314,6 +318,9 @@ gateway:
   env:
     DevPanel__Enabled: '{{ .Values.global.demo.devPanel }}'
     DemoLogin__Enabled: '{{ .Values.global.demo.login }}'
+    SiteOwner__UserId: '{{ .Values.global.siteOwnerUserId }}'
+    # Visitors' areas: the DB-IP Lite files (about 135 MB unpacked, twice that during the monthly refresh) are kept in /tmp.
+    Visitors__Geo__Enabled: "false"
     Oidc__Authority: 'https://{{ .Values.global.hosts.keycloak }}/realms/procure'
     Oidc__RequireHttpsMetadata: "true"
     Auth__Internal__ClientId: procure-internal

@@ -8,6 +8,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using ProcureAi.Gateway.Configuration;
+using ProcureAi.Gateway.Visitors;
 
 namespace ProcureAi.Gateway.Bff;
 
@@ -44,7 +45,8 @@ public static class DemoLoginEndpoints
     }
 
     private static async Task<IResult> LoginAsync(
-        HttpContext http, IOptions<DemoLoginOptions> options, IAntiforgery antiforgery, DemoSignIn signIn)
+        HttpContext http, IOptions<DemoLoginOptions> options, IAntiforgery antiforgery, DemoSignIn signIn,
+        VisitRecorder visits)
     {
         if (!options.Value.Enabled)
         {
@@ -64,10 +66,14 @@ public static class DemoLoginEndpoints
             return Results.Problem(statusCode: StatusCodes.Status400BadRequest, title: "Unknown demo user");
         }
 
-        return await signIn.SignInAsync(http, user)
-            ? Results.NoContent()
+        if (!await signIn.SignInAsync(http, user))
+        {
             // Nothing of the identity provider's answer reaches the browser; the gateway log has the status.
-            : Results.Problem(statusCode: StatusCodes.Status502BadGateway, title: "Demo login is not available right now");
+            return Results.Problem(statusCode: StatusCodes.Status502BadGateway, title: "Demo login is not available right now");
+        }
+
+        visits.Record(http, demoRole: user.Key);
+        return Results.NoContent();
     }
 
     /// <summary>The <c>user</c> string of a small JSON object body; null for anything else.</summary>

@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using ProcureAi.Access.Application;
 using ProcureAi.Access.Application.Abstractions;
 using ProcureAi.Access.Application.Commands;
+using ProcureAi.Access.Application.Visitors;
 using ProcureAi.Access.Infrastructure.Keycloak;
 using ProcureAi.BuildingBlocks.Messaging;
 using ProcureAi.BuildingBlocks.Persistence;
@@ -37,6 +38,11 @@ public static class DependencyInjection
         services.TryAddSingleton(TimeProvider.System);
         services.AddKeycloakAdmin(configuration);
         services.AddScoped<ProcureAi.BuildingBlocks.Web.Demo.IDemoResetter, AccessDemoResetter>();
+        services.AddScoped<IVisitStore, VisitStore>();
+        services.AddOptions<VisitorOptions>()
+            .Bind(configuration.GetSection(VisitorOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
         services.AddOptions<DemoRegistrationOptions>()
             .Bind(configuration.GetSection(DemoRegistrationOptions.SectionName))
             .ValidateDataAnnotations()

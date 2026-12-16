@@ -29,6 +29,9 @@ public sealed class AccessDbContext(DbContextOptions<AccessDbContext> options, I
     /// <summary>The system-wide switch: no tenant filter (it is not tenant data).</summary>
     public DbSet<SystemSettings> SystemSettings => Set<SystemSettings>();
 
+    /// <summary>The visitor statistics: no tenant filter (it is not tenant data).</summary>
+    public DbSet<SiteVisit> SiteVisits => Set<SiteVisit>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AccessDbContext).Assembly);

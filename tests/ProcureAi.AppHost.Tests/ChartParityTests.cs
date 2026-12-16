@@ -67,11 +67,14 @@ public sealed partial class ChartParityTests
     private static partial Regex AspireReferenceProperty();
 
     /// <summary>
-    /// What only the cluster needs: the local CA for TLS to Keycloak and MongoDB (ruling 8); for the gateway, the ingress as trusted proxy.
+    /// What only the cluster needs: the local CA for TLS to Keycloak and MongoDB (ruling 8); for the gateway, the ingress as trusted proxy;
+    /// and the visitor statistics' owner and geo files.
     /// </summary>
     private static bool ChartOnly(string app, string name) =>
         name == "SSL_CERT_DIR"
-        || (app == "gateway" && name.StartsWith("ForwardedHeaders__", StringComparison.Ordinal));
+        || (app == "gateway" && name.StartsWith("ForwardedHeaders__", StringComparison.Ordinal))
+        // The live site's owner and the download of the geo files: a local run has neither.
+        || name is "SiteOwner__UserId" or "Visitors__Geo__Enabled";
 
     /// <summary>
     /// The services' trusted proxies are addresses, which differ by design: loopback under the AppHost (two names), the pod network in the

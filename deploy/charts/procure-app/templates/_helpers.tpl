@@ -87,7 +87,7 @@ securityContext:
 {{- define "procure-app.volumes" -}}
 - name: tmp
   emptyDir:
-    sizeLimit: 128Mi
+    sizeLimit: {{ .Values.tmpSizeLimit }}
 {{- if .Values.caTrust.enabled }}
 - name: procure-ca
   configMap:

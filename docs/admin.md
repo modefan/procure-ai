@@ -42,3 +42,20 @@ default, like every demo-only feature).
 | ![System status](screenshots/admin-system-status.png) | ![Behind the scenes](screenshots/dev-panel.png) |
 | **Data changes, one made outside the app** | |
 | ![Data changes](screenshots/admin-data-changes.png) | |
+
+## Visitors (site owner only)
+
+`/app/admin/visitors` shows who used the public site: people per day, countries, cities, the site they came from, the demo roles they tried
+and the latest visits. Only the user in `SiteOwner:UserId` (chart: `global.siteOwnerUserId`) and the admin API key can read it. It is not a
+permission of the matrix: anyone can sign in as the demo admin and edit the matrix.
+
+- **What counts as a person:** the web app sends `POST /bff/visit` at the first real tap, wheel turn, key press or mouse movement of a page load;
+  most bots never make one. A demo login counts too. Known bot user agents, scripted browsers and hosting companies' networks
+  (`Visitors:BotUserAgents`, `Visitors:HostingNetworks` of the gateway) are stored as likely bots and left out of the numbers.
+- **Privacy:** no address is stored or logged. A visitor is an HMAC of address and browser with a random key that lives only in Redis and
+  changes every calendar month (or when Redis restarts), so a person counts once a month. The area comes from the free [DB-IP Lite](https://db-ip.com) files
+  (CC BY 4.0), which the gateway downloads monthly and reads itself (`Visitors:Geo`).
+- **Your own visits:** once the owner has signed in, a cookie marks that browser and it is never counted again.
+- **Size:** table `site_visits` of Access has one row per visitor and day, at most 500 people and 100 bots a day (20 browsers per address), kept 365 days
+  (`Visitors` section of Access). The nightly demo reset keeps it; it is neither audited nor captured by Debezium.
+- **API:** `GET /api/v1/access/visitors?from=2026-12-01&to=2026-12-31` (both days included; without them the last 30 days).

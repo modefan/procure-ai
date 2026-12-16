@@ -12,6 +12,7 @@ import { errorsInterceptor } from './core/http/errors.interceptor';
 import { XSRF_COOKIE_NAME, XSRF_HEADER_NAME } from './core/http/xsrf';
 import { devPanelInterceptor } from './core/dev-panel/dev-panel.interceptor';
 import { provideLogger } from './core/logging/provide-logger';
+import { provideVisitSignal } from './core/visits/visit-signal';
 import { AppConfigService } from './core/config/app-config';
 import { startUp, SystemAvailability } from './core/system/system-availability';
 
@@ -21,6 +22,7 @@ export const appConfig: ApplicationConfig = {
     // Order matters: the config is loaded first, the logger and everything after read it.
     provideAppConfig(),
     provideLogger(),
+    provideVisitSignal(),
     provideHttpClient(
       // The gateway's rule: unsafe methods carry X-XSRF-TOKEN, copied from the XSRF-TOKEN cookie. Angular does this
       // for relative (same-origin) urls only, which is all this app calls.

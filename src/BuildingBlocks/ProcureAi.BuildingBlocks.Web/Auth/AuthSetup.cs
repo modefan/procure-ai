@@ -19,6 +19,7 @@ internal static class AuthSetup
     {
         services.AddValidatedOptions<AuthOptions>(configuration, AuthOptions.SectionName);
         services.AddValidatedOptions<OpenApiAuthOptions>(configuration, OpenApiAuthOptions.SectionName);
+        services.AddValidatedOptions<SiteOwnerOptions>(configuration, SiteOwnerOptions.SectionName);
         services.AddSingleton<ApiKeyValidator>();
 
         services.AddAuthentication(options =>
@@ -49,11 +50,13 @@ internal static class AuthSetup
         services.AddAuthorizationBuilder()
             .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build())
             .AddPolicy(InternalPolicy.Name, policy => policy.RequireAuthenticatedUser().AddRequirements(new InternalRequirement()))
-            .AddPolicy(AdminApiKeyPolicy.Name, policy => policy.RequireAuthenticatedUser().AddRequirements(new AdminApiKeyRequirement()));
+            .AddPolicy(AdminApiKeyPolicy.Name, policy => policy.RequireAuthenticatedUser().AddRequirements(new AdminApiKeyRequirement()))
+            .AddPolicy(SiteOwnerPolicy.Name, policy => policy.RequireAuthenticatedUser().AddRequirements(new SiteOwnerRequirement()));
         services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
         services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
         services.AddScoped<IAuthorizationHandler, InternalAuthorizationHandler>();
         services.AddScoped<IAuthorizationHandler, AdminApiKeyAuthorizationHandler>();
+        services.AddScoped<IAuthorizationHandler, SiteOwnerAuthorizationHandler>();
         services.AddScoped<ICurrentUser, CurrentUser>();
         return services;
     }
