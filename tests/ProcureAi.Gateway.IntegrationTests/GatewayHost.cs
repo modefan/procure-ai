@@ -80,6 +80,8 @@ public sealed class GatewayHost : IAsyncDisposable
             ["Oidc:RequireHttpsMetadata"] = "false",
             ["ConnectionStrings:Redis"] = redis.ConnectionString,
             ["Session:RedisKeyPrefix"] = keyPrefix,
+            // Every host its own visitors: the per-address limit counts across tests otherwise.
+            ["Visitors:RedisKeyPrefix"] = keyPrefix + "visits:",
             // Every host its own maintenance flag (tests share one Redis): a flag one test sets never blocks another's writes.
             ["DemoReset:MaintenanceKey"] = keyPrefix + "maintenance",
             ["RateLimiting:PermitLimit"] = "100000",
