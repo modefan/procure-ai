@@ -8,6 +8,8 @@
     <PackageVersion Include="Aspire.Hosting.RabbitMQ" Version="13.6.5" />
     <PackageVersion Include="Aspire.Hosting.Redis" Version="13.6.5" />
     <PackageVersion Include="Aspire.Hosting.Testing" Version="13.6.5" />
+    <!-- Aspire.Hosting 13.6.5 asks for 18.1.0 (CVE-2026-142212, NU1903); the AppHost references the patched one. -->
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
     <!-- Service defaults -->
     <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="10.11.0" />
     <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="10.11.0" />

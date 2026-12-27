@@ -29,6 +29,8 @@
     <PackageReference Include="Aspire.Hosting.MongoDB" />
     <PackageReference Include="Aspire.Hosting.RabbitMQ" />
     <PackageReference Include="Aspire.Hosting.Redis" />
+    <!-- Lifts Aspire's YamlDotNet 18.1.0 (CVE-2026-142212) to the patched version, also for the test projects that reference the AppHost. -->
+    <PackageReference Include="YamlDotNet" />
   </ItemGroup>
 
 </Project>
